@@ -1542,3 +1542,107 @@ botoesFinanceiros.forEach((idTela) => {
     }
 
 });
+
+
+/* =========================================
+   DASHBOARD - PORCENTAGENS E DATA
+   Carregar DEPOIS do admin.js.
+
+   Este arquivo NÃO altera nenhuma função do
+   admin.js. Ele apenas lê os números que o
+   carregarDashboard() já coloca na tela e
+   calcula as porcentagens a partir deles.
+========================================= */
+
+(function () {
+
+    // Elementos que o admin.js preenche com os números
+    const idsNumeros = [
+        "dashboardTotalLegenda",
+        "dashboardLivres",
+        "dashboardReservados",
+        "dashboardConcluidos"
+    ];
+
+    function lerNumero(id) {
+        const elemento = document.getElementById(id);
+
+        return elemento
+            ? parseInt(elemento.textContent, 10) || 0
+            : 0;
+    }
+
+    function atualizarPorcentagens() {
+
+        const total = lerNumero("dashboardTotalLegenda");
+        const reservados = lerNumero("dashboardReservados");
+        const concluidos = lerNumero("dashboardConcluidos");
+
+        let pctReservados = 0;
+        let pctConcluidos = 0;
+        let pctLivres = 0;
+
+        if (total > 0) {
+            pctReservados = Math.round((reservados / total) * 100);
+            pctConcluidos = Math.round((concluidos / total) * 100);
+
+            // Livres fecha a conta para a soma dar sempre 100%
+            pctLivres = Math.max(
+                100 - pctReservados - pctConcluidos,
+                0
+            );
+        }
+
+        const porcentagens = {
+            livres: pctLivres,
+            reservados: pctReservados,
+            concluidos: pctConcluidos,
+            ocupacao: Math.min(pctReservados + pctConcluidos, 100)
+        };
+
+        document.querySelectorAll("[data-pct]").forEach((elemento) => {
+            const valor = porcentagens[elemento.dataset.pct];
+
+            elemento.textContent = (valor || 0) + "%";
+        });
+
+        document.querySelectorAll("[data-barra]").forEach((elemento) => {
+            const valor = porcentagens[elemento.dataset.barra];
+
+            elemento.style.width = (valor || 0) + "%";
+        });
+    }
+
+    // Atualiza sempre que o admin.js mudar um dos números
+    const observador = new MutationObserver(atualizarPorcentagens);
+
+    idsNumeros.forEach((id) => {
+        const elemento = document.getElementById(id);
+
+        if (elemento) {
+            observador.observe(elemento, {
+                childList: true,
+                characterData: true,
+                subtree: true
+            });
+        }
+    });
+
+    atualizarPorcentagens();
+
+
+    // Data de hoje no topo do dashboard (ex.: "Terça-feira, 1 de dezembro")
+    const dataDashboard = document.getElementById("dataDashboard");
+
+    if (dataDashboard) {
+        const texto = new Date().toLocaleDateString("pt-BR", {
+            weekday: "long",
+            day: "numeric",
+            month: "long"
+        });
+
+        dataDashboard.textContent =
+            texto.charAt(0).toUpperCase() + texto.slice(1);
+    }
+
+})();

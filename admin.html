@@ -224,149 +224,203 @@
         ========================== -->
         <div class="sistema-conteudo">
 
+<!-- =========================
+     DASHBOARD
+========================== -->
+<section
+    id="tela-dashboard"
+    class="tela-sistema ativa"
+>
 
-            <!-- =========================
-                 DASHBOARD
-            ========================== -->
-            <section
-                id="tela-dashboard"
-                class="tela-sistema ativa"
-            >
+    <div class="titulo-pagina">
+        <div>
+            <span class="titulo-destaque">
+                VISÃO GERAL
+            </span>
 
-                <div class="titulo-pagina">
-                    <div>
-                        <span class="titulo-destaque">
-                            VISÃO GERAL
-                        </span>
+            <h2>Dashboard</h2>
 
-                        <h2>Dashboard</h2>
+            <p>
+                Acompanhe seus horários e atendimentos de hoje.
+            </p>
+        </div>
 
-                        <p>
-                            Acompanhe seus horários de hoje.
-                        </p>
-                    </div>
-
-                    <div
-                        id="dataDashboard"
-                        class="data-dashboard"
-                    >
-                        Hoje
-                    </div>
-                </div>
-
-
-                <div class="dashboard-grid">
-
-                    <!-- GRÁFICO -->
-                    <section class="card-sistema card-grafico">
-
-                        <div class="card-cabecalho">
-                            <div>
-                                <h3>Horários de hoje</h3>
-                                <p>Resumo das disponibilidades.</p>
-                            </div>
-                        </div>
-
-
-                        <div class="grafico-area">
-
-                            <div
-                                id="graficoHorarios"
-                                class="grafico-rosca"
-                            >
-
-                                <div class="grafico-centro">
-                                    <strong id="dashboardTotal">
-                                        0
-                                    </strong>
-
-                                    <span>
-                                        horários
-                                    </span>
-                                </div>
-
-                            </div>
-
-
-                            <div class="grafico-legenda">
-
-                                <div class="legenda-item">
-                                    <span class="bolinha total"></span>
-
-                                    <div>
-                                        <small>Total</small>
-                                        <strong id="dashboardTotalLegenda">
-                                            0
-                                        </strong>
-                                    </div>
-                                </div>
-
-
-                                <div class="legenda-item">
-                                    <span class="bolinha reservado"></span>
-
-                                    <div>
-                                        <small>Reservados</small>
-                                        <strong id="dashboardReservados">
-                                            0
-                                        </strong>
-                                    </div>
-                                </div>
-
-
-                                <div class="legenda-item">
-                                    <span class="bolinha livre"></span>
-
-                                    <div>
-                                        <small>Livres</small>
-                                        <strong id="dashboardLivres">
-                                            0
-                                        </strong>
-                                    </div>
-                                </div>
-
-                                
-<div class="legenda-item">
-    <span class="bolinha concluido"></span>
-
-    <div>
-        <small>Concluídos</small>
-        <strong id="dashboardConcluidos">0</strong>
+        <div
+            id="dataDashboard"
+            class="data-dashboard"
+        >
+            Hoje
+        </div>
     </div>
-</div>
 
 
-                            </div>
+    <!-- INDICADORES -->
+    <div class="kpi-grid">
 
-                        </div>
+        <!-- TOTAL -->
+        <article class="kpi-card kpi-total">
+            <div class="kpi-topo">
+                <span class="kpi-rotulo">Total de horários</span>
 
-                    </section>
+                <span class="kpi-icone">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="3" y="4" width="18" height="18" rx="2"/>
+                        <path d="M16 2v4M8 2v4M3 10h18"/>
+                    </svg>
+                </span>
+            </div>
+
+            <strong class="kpi-valor" id="dashboardTotalLegenda">0</strong>
+
+            <div class="kpi-rodape">
+                <span class="kpi-nota"><b data-pct="ocupacao">0%</b> ocupados</span>
+                <div class="kpi-barra"><span data-barra="ocupacao"></span></div>
+            </div>
+        </article>
 
 
-                    <!-- PRÓXIMO ATENDIMENTO -->
-                    <section class="card-sistema">
+        <!-- LIVRES -->
+        <article class="kpi-card kpi-livre">
+            <div class="kpi-topo">
+                <span class="kpi-rotulo">Livres</span>
 
-                        <div class="card-cabecalho">
-                            <div>
-                                <h3>Próximo atendimento</h3>
-                                <p>Seu próximo cliente agendado.</p>
-                            </div>
-                        </div>
+                <span class="kpi-icone">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="10"/>
+                        <path d="M12 8v8M8 12h8"/>
+                    </svg>
+                </span>
+            </div>
 
-                        <div id="proximoAtendimento" class="proximo-atendimento">
+            <strong class="kpi-valor" id="dashboardLivres">0</strong>
 
-                            <div class="proximo-vazio">
-                                Nenhum atendimento próximo.
-                            </div>
+            <div class="kpi-rodape">
+                <span class="kpi-nota"><b data-pct="livres">0%</b> do total</span>
+                <div class="kpi-barra"><span data-barra="livres"></span></div>
+            </div>
+        </article>
 
-                        </div>
 
-                    </section>
+        <!-- RESERVADOS -->
+        <article class="kpi-card kpi-reservado">
+            <div class="kpi-topo">
+                <span class="kpi-rotulo">Reservados</span>
 
+                <span class="kpi-icone">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="10"/>
+                        <path d="M12 6v6l4 2"/>
+                    </svg>
+                </span>
+            </div>
+
+            <strong class="kpi-valor" id="dashboardReservados">0</strong>
+
+            <div class="kpi-rodape">
+                <span class="kpi-nota"><b data-pct="reservados">0%</b> do total</span>
+                <div class="kpi-barra"><span data-barra="reservados"></span></div>
+            </div>
+        </article>
+
+
+        <!-- CONCLUÍDOS -->
+        <article class="kpi-card kpi-concluido">
+            <div class="kpi-topo">
+                <span class="kpi-rotulo">Concluídos</span>
+
+                <span class="kpi-icone">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="10"/>
+                        <path d="m9 12 2 2 4-4"/>
+                    </svg>
+                </span>
+            </div>
+
+            <strong class="kpi-valor" id="dashboardConcluidos">0</strong>
+
+            <div class="kpi-rodape">
+                <span class="kpi-nota"><b data-pct="concluidos">0%</b> do total</span>
+                <div class="kpi-barra"><span data-barra="concluidos"></span></div>
+            </div>
+        </article>
+
+    </div>
+
+
+    <div class="dashboard-grid">
+
+        <!-- GRÁFICO -->
+        <section class="card-sistema card-grafico">
+
+            <div class="card-cabecalho">
+                <div>
+                    <h3>Situação dos horários</h3>
+                    <p>Distribuição dos horários de hoje.</p>
+                </div>
+            </div>
+
+            <div class="dash-grafico-area">
+
+                <div
+                    id="graficoHorarios"
+                    class="dash-rosca"
+                >
+                    <div class="dash-rosca-centro">
+                        <strong id="dashboardTotal">0</strong>
+                        <span>horários</span>
+                    </div>
                 </div>
 
-            </section>
+                <ul class="dash-legenda">
 
+                    <li>
+                        <span class="dash-ponto livre"></span>
+                        <span class="dash-legenda-nome">Livres</span>
+                        <strong data-pct="livres">0%</strong>
+                    </li>
+
+                    <li>
+                        <span class="dash-ponto reservado"></span>
+                        <span class="dash-legenda-nome">Reservados</span>
+                        <strong data-pct="reservados">0%</strong>
+                    </li>
+
+                    <li>
+                        <span class="dash-ponto concluido"></span>
+                        <span class="dash-legenda-nome">Concluídos</span>
+                        <strong data-pct="concluidos">0%</strong>
+                    </li>
+
+                </ul>
+
+            </div>
+
+        </section>
+
+
+        <!-- PRÓXIMO ATENDIMENTO -->
+        <section class="card-sistema">
+
+            <div class="card-cabecalho">
+                <div>
+                    <h3>Próximo atendimento</h3>
+                    <p>Seu próximo cliente agendado.</p>
+                </div>
+            </div>
+
+            <div id="proximoAtendimento" class="proximo-atendimento">
+
+                <div class="proximo-vazio">
+                    Nenhum atendimento próximo.
+                </div>
+
+            </div>
+
+        </section>
+
+    </div>
+
+</section>
             
 
 <!-- =========================
