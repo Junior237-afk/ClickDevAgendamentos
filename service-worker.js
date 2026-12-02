@@ -1,4 +1,4 @@
-const CACHE_NAME = "clickdev-admin-v2";
+const CACHE_NAME = "clickdev-admin-v3";
 
 const ARQUIVOS_CACHE = [
     "./admin.html",
