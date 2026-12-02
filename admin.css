@@ -579,487 +579,486 @@ body {
 }
 
 
-board
- · CSS
 /* =========================================
    DASHBOARD PROFISSIONAL - CLICKDEV
    Carregar DEPOIS do admin.css.
    Tudo está limitado a #tela-dashboard,
    então as outras telas não são afetadas.
 ========================================= */
- 
+
 #tela-dashboard {
     font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
- 
+
     --dash-livre: #3982F6;
     --dash-reservado: #F59E0B;
     --dash-concluido: #00D982;
     --dash-total: #c9d3ce;
 }
- 
- 
+
+
 /* =========================================
    TÍTULO E DATA
 ========================================= */
- 
+
 #tela-dashboard .titulo-pagina {
     margin-bottom: 24px;
     gap: 16px;
 }
- 
+
 #tela-dashboard .data-dashboard {
     display: flex;
     align-items: center;
     gap: 9px;
- 
+
     padding: 10px 16px;
- 
+
     border: 1px solid var(--borda);
     border-radius: 10px;
- 
+
     background: var(--card);
- 
+
     color: #d6dfda;
- 
+
     font-size: 13px;
     font-weight: 600;
- 
+
     white-space: nowrap;
 }
- 
+
 #tela-dashboard .data-dashboard::before {
     content: "";
- 
+
     width: 7px;
     height: 7px;
- 
+
     border-radius: 50%;
- 
+
     background: var(--verde);
- 
+
     box-shadow: 0 0 8px rgba(0, 230, 118, 0.6);
 }
- 
- 
+
+
 /* =========================================
    INDICADORES (KPI)
 ========================================= */
- 
+
 #tela-dashboard .kpi-grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 16px;
- 
+
     margin-bottom: 22px;
 }
- 
+
 #tela-dashboard .kpi-card {
     position: relative;
- 
+
     display: flex;
     flex-direction: column;
     gap: 16px;
- 
+
     min-width: 0;
- 
+
     padding: 20px 20px 18px;
- 
+
     background:
         linear-gradient(
             145deg,
             rgba(15, 24, 20, 0.98),
             rgba(10, 17, 14, 0.98)
         );
- 
+
     border: 1px solid var(--borda);
     border-radius: 16px;
- 
+
     overflow: hidden;
 }
- 
+
 #tela-dashboard .kpi-card::before {
     content: "";
- 
+
     position: absolute;
     top: 0;
     left: 0;
     bottom: 0;
- 
+
     width: 3px;
- 
+
     background: var(--cor);
 }
- 
+
 #tela-dashboard .kpi-total {
     --cor: var(--dash-total);
     --cor-fundo: rgba(201, 211, 206, 0.10);
 }
- 
+
 #tela-dashboard .kpi-livre {
     --cor: var(--dash-livre);
     --cor-fundo: rgba(57, 130, 246, 0.13);
 }
- 
+
 #tela-dashboard .kpi-reservado {
     --cor: var(--dash-reservado);
     --cor-fundo: rgba(245, 158, 11, 0.13);
 }
- 
+
 #tela-dashboard .kpi-concluido {
     --cor: var(--dash-concluido);
     --cor-fundo: rgba(0, 217, 130, 0.13);
 }
- 
+
 #tela-dashboard .kpi-topo {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 10px;
 }
- 
+
 #tela-dashboard .kpi-rotulo {
     color: var(--texto-secundario);
- 
+
     font-size: 13px;
     font-weight: 600;
 }
- 
+
 #tela-dashboard .kpi-icone {
     width: 34px;
     height: 34px;
- 
+
     flex-shrink: 0;
- 
+
     display: flex;
     align-items: center;
     justify-content: center;
- 
+
     border-radius: 10px;
- 
+
     background: var(--cor-fundo);
- 
+
     color: var(--cor);
 }
- 
+
 #tela-dashboard .kpi-icone svg {
     width: 18px;
     height: 18px;
 }
- 
+
 #tela-dashboard .kpi-valor {
     color: var(--branco);
- 
+
     font-size: 38px;
     font-weight: 700;
- 
+
     line-height: 1;
- 
+
     letter-spacing: -0.02em;
- 
+
     font-variant-numeric: tabular-nums;
 }
- 
+
 #tela-dashboard .kpi-rodape {
     display: flex;
     flex-direction: column;
     gap: 8px;
 }
- 
+
 #tela-dashboard .kpi-nota {
     color: var(--texto-secundario);
- 
+
     font-size: 12px;
 }
- 
+
 #tela-dashboard .kpi-nota b {
     color: var(--cor);
- 
+
     font-size: 13px;
     font-weight: 700;
- 
+
     font-variant-numeric: tabular-nums;
 }
- 
+
 #tela-dashboard .kpi-barra {
     height: 6px;
- 
+
     border-radius: 99px;
- 
+
     background: rgba(255, 255, 255, 0.07);
- 
+
     overflow: hidden;
 }
- 
+
 #tela-dashboard .kpi-barra span {
     display: block;
- 
+
     width: 0;
     height: 100%;
- 
+
     border-radius: inherit;
- 
+
     background: var(--cor);
- 
+
     transition: width 0.6s ease;
 }
- 
- 
+
+
 /* =========================================
    GRADE: GRÁFICO + PRÓXIMO ATENDIMENTO
 ========================================= */
- 
+
 #tela-dashboard .dashboard-grid {
     display: grid;
     grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
     gap: 22px;
- 
+
     align-items: stretch;
 }
- 
+
 #tela-dashboard .card-sistema {
     min-width: 0;
 }
- 
+
 #tela-dashboard .card-cabecalho {
     margin-bottom: 22px;
 }
- 
+
 #tela-dashboard .card-cabecalho h3 {
     font-size: 17px;
     font-weight: 700;
 }
- 
- 
+
+
 /* =========================================
    GRÁFICO DE ROSCA
 ========================================= */
- 
+
 #tela-dashboard .dash-grafico-area {
     display: flex;
     align-items: center;
     justify-content: center;
     flex-wrap: wrap;
- 
+
     gap: 36px;
- 
+
     padding: 6px 0 4px;
 }
- 
+
 #tela-dashboard .dash-rosca {
     position: relative;
- 
+
     width: 200px;
     height: 200px;
- 
+
     flex-shrink: 0;
- 
+
     display: flex;
     align-items: center;
     justify-content: center;
- 
+
     border-radius: 50%;
- 
+
     /* o JavaScript troca este fundo pelas cores reais */
     background: #183027;
 }
- 
+
 #tela-dashboard .dash-rosca::after {
     content: "";
- 
+
     position: absolute;
     inset: 18%;
- 
+
     border-radius: 50%;
- 
+
     background: #0c1410;
- 
+
     box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.4);
 }
- 
+
 #tela-dashboard .dash-rosca-centro {
     position: relative;
     z-index: 2;
- 
+
     display: flex;
     flex-direction: column;
     align-items: center;
 }
- 
+
 #tela-dashboard .dash-rosca-centro strong {
     color: var(--branco);
- 
+
     font-size: 38px;
     font-weight: 700;
- 
+
     line-height: 1;
- 
+
     font-variant-numeric: tabular-nums;
 }
- 
+
 #tela-dashboard .dash-rosca-centro span {
     margin-top: 6px;
- 
+
     color: var(--texto-secundario);
- 
+
     font-size: 12px;
 }
- 
- 
+
+
 /* =========================================
    LEGENDA COM PORCENTAGENS
 ========================================= */
- 
+
 #tela-dashboard .dash-legenda {
     flex: 1;
- 
+
     min-width: 190px;
     max-width: 260px;
- 
+
     list-style: none;
 }
- 
+
 #tela-dashboard .dash-legenda li {
     display: flex;
     align-items: center;
     gap: 12px;
- 
+
     padding: 14px 0;
- 
+
     border-bottom: 1px solid rgba(255, 255, 255, 0.06);
 }
- 
+
 #tela-dashboard .dash-legenda li:first-child {
     padding-top: 0;
 }
- 
+
 #tela-dashboard .dash-legenda li:last-child {
     padding-bottom: 0;
- 
+
     border-bottom: none;
 }
- 
+
 #tela-dashboard .dash-ponto {
     width: 10px;
     height: 10px;
- 
+
     flex-shrink: 0;
- 
+
     border-radius: 50%;
 }
- 
+
 #tela-dashboard .dash-ponto.livre {
     background: var(--dash-livre);
 }
- 
+
 #tela-dashboard .dash-ponto.reservado {
     background: var(--dash-reservado);
 }
- 
+
 #tela-dashboard .dash-ponto.concluido {
     background: var(--dash-concluido);
 }
- 
+
 #tela-dashboard .dash-legenda-nome {
     flex: 1;
- 
+
     color: #cbd5d0;
- 
+
     font-size: 14px;
 }
- 
+
 #tela-dashboard .dash-legenda strong {
     color: var(--branco);
- 
+
     font-size: 18px;
     font-weight: 700;
- 
+
     font-variant-numeric: tabular-nums;
 }
- 
- 
+
+
 /* =========================================
    PRÓXIMO ATENDIMENTO
    (o conteúdo é criado pelo JavaScript)
 ========================================= */
- 
+
 #tela-dashboard .proximo-atendimento {
     min-height: 0;
- 
+
     display: block;
 }
- 
+
 #tela-dashboard .proximo-vazio {
     padding: 38px 16px;
- 
+
     border: 1px dashed rgba(0, 230, 118, 0.2);
     border-radius: 14px;
- 
+
     color: var(--texto-secundario);
- 
+
     font-size: 14px;
     text-align: center;
 }
- 
+
 #tela-dashboard .proximo-atendimento .reserva-item {
     display: flex;
     flex-direction: column;
- 
+
     padding: 20px;
- 
+
     border-radius: 14px;
 }
- 
+
 #tela-dashboard .proximo-atendimento .reserva-item strong {
     margin-bottom: 14px;
- 
+
     color: var(--branco);
- 
+
     font-size: 22px;
     font-weight: 700;
 }
- 
+
 #tela-dashboard .proximo-atendimento .reserva-item p {
     margin-bottom: 6px;
- 
+
     color: #aab6b0;
- 
+
     font-size: 14px;
 }
- 
+
 #tela-dashboard .proximo-atendimento .reserva-item p:first-of-type {
     color: var(--verde-claro);
- 
+
     font-size: 15px;
     font-weight: 700;
 }
- 
+
 #tela-dashboard .proximo-atendimento .btn-whatsapp-reserva {
     width: 100%;
- 
+
     margin: 16px 0 0;
     padding: 12px;
- 
+
     border: 1px solid rgba(37, 211, 102, 0.35);
     border-radius: 10px;
- 
+
     background: rgba(37, 211, 102, 0.14);
- 
+
     color: #4ade80;
- 
+
     font-size: 14px;
     font-weight: 700;
- 
+
     transition: background 0.2s;
 }
- 
+
 #tela-dashboard .proximo-atendimento .btn-whatsapp-reserva:hover {
     background: rgba(37, 211, 102, 0.24);
 }
- 
+
 #tela-dashboard .proximo-atendimento .btn-whatsapp-reserva:focus-visible {
     outline: 2px solid var(--verde);
     outline-offset: 2px;
 }
+
 
 /* ==============================
    FORMULÁRIO DE HORÁRIO
