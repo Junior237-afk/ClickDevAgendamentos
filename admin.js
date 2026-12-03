@@ -107,71 +107,138 @@ carregarHorarios();
 carregarReservas();
 carregarDashboard();
 });
-
 const btnCadastrarHorarios = document.getElementById("btnCadastrarHorarios");
 
 if (btnCadastrarHorarios) {
     btnCadastrarHorarios.addEventListener("click", async () => {
-        const dataSelecionadaTexto =
-            document.getElementById("dataSelecionadaTexto");
 
-        if (!dataSelecionadaTexto) {
-            alert("Não foi possível identificar a data selecionada.");
-            return;
-        }
+        // Evita clique duplo enquanto os horários estão sendo salvos
+        if (btnCadastrarHorarios.disabled) return;
+        btnCadastrarHorarios.disabled = true;
 
-        // A data real precisa ser armazenada no formato AAAA-MM-DD.
-        const dataHorario = window.dataHorarioSelecionado;
+        try {
+            const dataSelecionadaTexto =
+                document.getElementById("dataSelecionadaTexto");
 
-        const horariosSelecionados = Array.from(
+            if (!dataSelecionadaTexto) {
+                alert("Não foi possível identificar a data selecionada.");
+                return;
+            }
+
+            // A data real precisa ser armazenada no formato AAAA-MM-DD.
+            const dataHorario = window.dataHorarioSelecionado;
+
+            const horariosSelecionados = Array.from(
+                document.querySelectorAll(".horario-selecao.ativo")
+            ).map(botao => botao.textContent.trim());
+
+            if (!dataHorario) {
+                alert("Selecione uma data no calendário.");
+                return;
+            }
+
+            if (horariosSelecionados.length === 0) {
+                alert("Selecione pelo menos um horário.");
+                return;
+            }
+
+            const cliente = await obterClienteLogado();
+
+            if (!cliente) {
+                alert("Não foi possível identificar o cliente.");
+                return;
+            }
+
+            const dataFormatada = dataHorario.split("-").reverse().join("/");
+
+            /* ==============================
+               BLOQUEAR HORÁRIOS REPETIDOS
+            ============================== */
+
+            // Busca os horários que já existem nesta data
+            const { data: existentes, error: erroBusca } =
+                await supabaseClient
+                    .from("horarios")
+                    .select("horario")
+                    .eq("cliente_id", cliente.id)
+                    .eq("data", dataHorario);
+
+            if (erroBusca) {
+                console.error("Erro ao verificar horários existentes:", erroBusca);
+                alert("Não foi possível verificar os horários já cadastrados.");
+                return;
+            }
+
+            // O banco devolve "08:00:00"; comparamos só "08:00"
+            const jaCadastrados = new Set(
+                (existentes || []).map(item => item.horario.substring(0, 5))
+            );
+
+            const horariosNovos = horariosSelecionados.filter(
+                horario => !jaCadastrados.has(horario)
+            );
+
+            const horariosRepetidos = horariosSelecionados.filter(
+                horario => jaCadastrados.has(horario)
+            );
+
+            if (horariosNovos.length === 0) {
+                alert(
+                    `Os horários selecionados já estão cadastrados para ${dataFormatada}:\n\n` +
+                    horariosRepetidos.join(", ")
+                );
+                return;
+            }
+
+            /* ==============================
+               CADASTRAR SOMENTE OS NOVOS
+            ============================== */
+
+            const registros = horariosNovos.map(horario => ({
+                data: dataHorario,
+                horario: horario,
+                cliente_id: cliente.id
+            }));
+
+            const { error } = await supabaseClient
+                .from("horarios")
+                .insert(registros);
+
+            if (error) {
+                console.error("Erro ao cadastrar horários:", error);
+
+                // 23505 = violação da regra de horário único no banco
+                if (error.code === "23505") {
+                    alert("Um ou mais horários já estavam cadastrados para esta data.");
+                    carregarHorarios();
+                    return;
+                }
+
+                alert("Erro ao cadastrar horários. Verifique o console.");
+                return;
+            }
+
+            if (horariosRepetidos.length > 0) {
+                alert(
+                    `Horários cadastrados: ${horariosNovos.join(", ")}.\n\n` +
+                    `Já existiam e foram ignorados: ${horariosRepetidos.join(", ")}.`
+                );
+            } else {
+                alert("Horários cadastrados com sucesso!");
+            }
+
             document.querySelectorAll(".horario-selecao.ativo")
-        ).map(botao => botao.textContent.trim());
+                .forEach(botao => botao.classList.remove("ativo"));
 
-        if (!dataHorario) {
-            alert("Selecione uma data no calendário.");
-            return;
+            carregarHorarios();
+            carregarDashboard();
+
+        } finally {
+            // Reativa o botão conforme a quantidade de horários selecionados
+            atualizarQuantidadeHorarios();
         }
-
-        if (horariosSelecionados.length === 0) {
-            alert("Selecione pelo menos um horário.");
-            return;
-        }
-
-        const cliente = await obterClienteLogado();
-
-        if (!cliente) {
-            alert("Não foi possível identificar o cliente.");
-            return;
-        }
-
-        const registros = horariosSelecionados.map(horario => ({
-            data: dataHorario,
-            horario: horario,
-            cliente_id: cliente.id
-        }));
-
-        const { error } = await supabaseClient
-            .from("horarios")
-            .insert(registros);
-
-        if (error) {
-            console.error("Erro ao cadastrar horários:", error);
-            alert("Erro ao cadastrar horários. Verifique o console.");
-            return;
-        }
-
-        alert("Horários cadastrados com sucesso!");
-
-        document.querySelectorAll(".horario-selecao.ativo")
-            .forEach(botao => botao.classList.remove("ativo"));
-
-        atualizarQuantidadeHorarios();
-
-        carregarHorarios();
-        carregarDashboard();
     });
 }
-
 async function carregarHorarios() {
 
     const listaHorarios = document.getElementById("listaHorarios");
