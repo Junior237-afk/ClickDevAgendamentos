@@ -2,6 +2,7 @@ const SUPABASE_URL = "https://dpmzewokoxoslotijjis.supabase.co";
 
 const SUPABASE_KEY = "sb_publishable_r4gsCdKoKzs3U3_89IBOPQ_nCI0lNR0"
 
+
 const supabaseClient = supabase.createClient(
     SUPABASE_URL,
     SUPABASE_KEY
@@ -239,6 +240,7 @@ if (btnCadastrarHorarios) {
         }
     });
 }
+
 async function carregarHorarios() {
 
     const listaHorarios = document.getElementById("listaHorarios");
@@ -462,14 +464,124 @@ function abrirWhatsApp(numero) {
     window.open(linkWhatsApp, "_blank");
 }
 
+/* =========================================
+   CONCLUIR RESERVA (vários serviços)
+
+   Formato gravado pelo site na reserva:
+   - servico:       "Mão, Pé, Manutenção"
+                    (serviços separados por vírgula)
+   - valor_servico: soma dos serviços COM valor fixo
+                    (a manutenção entra com 0)
+
+   Ao concluir:
+   - Só a manutenção tem o valor perguntado.
+     O valor dos serviços fixos é somado automaticamente.
+   - Com 2 ou mais serviços de valor fixo, o painel
+     mostra a soma e pergunta se haverá desconto.
+     (Um serviço + manutenção NÃO pergunta desconto.)
+   - O TOTAL final é gravado em valor_servico.
+========================================= */
+
+// Separa os serviços da reserva
+function listarServicos(servico) {
+    return String(servico || "")
+        .split(",")
+        .map(item => item.trim())
+        .filter(Boolean);
+}
+
+// Descobre se o serviço é uma manutenção (ignora acentos e maiúsculas)
+function ehManutencao(servico) {
+    return String(servico || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .includes("manuten");
+}
+
+// Converte o que a manicure digitou em número.
+// Aceita: 80 | 80,50 | 80.50 | 1.200,50 | R$ 80
+function converterValorBR(texto) {
+    let valor = String(texto).replace(/[R$\s]/g, "");
+
+    if (valor.includes(",")) {
+        valor = valor.replace(/\./g, "").replace(",", ".");
+    } else if (/^\d{1,3}(\.\d{3})+$/.test(valor)) {
+        valor = valor.replace(/\./g, "");
+    }
+
+    const numero = Number(valor);
+
+    if (!Number.isFinite(numero) || numero <= 0) {
+        return null;
+    }
+
+    return Math.round(numero * 100) / 100;
+}
+
+function arredondar(valor) {
+    return Math.round(valor * 100) / 100;
+}
+
+function formatarReal(valor) {
+    return valor.toLocaleString("pt-BR", {
+        style: "currency",
+        currency: "BRL"
+    });
+}
+
+// Pergunta um valor até ser válido. Retorna null se cancelar.
+function perguntarValor(mensagem, sugestao) {
+    let resposta = prompt(mensagem, sugestao || "");
+
+    while (true) {
+        if (resposta === null) return null;
+
+        const valor = converterValorBR(resposta);
+
+        if (valor !== null) return valor;
+
+        resposta = prompt(
+            "Valor inválido. Digite apenas números, por exemplo: 80 ou 80,50",
+            resposta
+        );
+    }
+}
+
+// Mostra a soma dos serviços fixos e pergunta se haverá desconto.
+// Retorna o valor do desconto (0 = sem desconto).
+function perguntarDesconto(nomesServicos, valorServicos) {
+
+    const querDesconto = confirm(
+        `O valor dos ${nomesServicos.length} serviços ` +
+        `(${nomesServicos.join(", ")}) deu ${formatarReal(valorServicos)}.\n\n` +
+        "Você vai dar algum desconto ao cliente?"
+    );
+
+    if (!querDesconto) return 0;
+
+    let resposta = prompt("Informe o valor do desconto (R$):", "");
+
+    while (true) {
+
+        // Cancelou: segue sem desconto
+        if (resposta === null) return 0;
+
+        const desconto = converterValorBR(resposta);
+
+        if (desconto !== null && desconto < valorServicos) {
+            return desconto;
+        }
+
+        resposta = prompt(
+            `Desconto inválido. Digite um valor maior que zero e menor que ${formatarReal(valorServicos)}.`,
+            resposta
+        );
+    }
+}
 
 
 async function concluirReserva(id) {
-    const confirmar = confirm(
-        "Deseja marcar este atendimento como concluído?"
-    );
-
-    if (!confirmar) return;
 
     const cliente = await obterClienteLogado();
 
@@ -478,12 +590,159 @@ async function concluirReserva(id) {
         return;
     }
 
+    const { data: reserva, error: erroBusca } = await supabaseClient
+        .from("reservas")
+        .select("id, nome, servico, valor_servico")
+        .eq("id", id)
+        .eq("cliente_id", cliente.id)
+        .single();
+
+    if (erroBusca || !reserva) {
+        console.error("Erro ao buscar reserva:", erroBusca);
+        alert("Não foi possível localizar a reserva.");
+        return;
+    }
+
+    const atualizacao = {
+        status: "concluido",
+        concluida_em: new Date().toISOString()
+    };
+
+    const servicos = listarServicos(reserva.servico);
+    const manutencoes = servicos.filter(ehManutencao);
+    const fixos = servicos.filter(item => !ehManutencao(item));
+    const valorAtual = Number(reserva.valor_servico) || 0;
+
+    if (manutencoes.length > 0) {
+
+        /* ==============================
+           HÁ MANUTENÇÃO
+           Pergunta só o valor da manutenção;
+           os serviços fixos entram sozinhos.
+        ============================== */
+
+        // Reserva antiga só de manutenção: o valor antigo não é "fixo"
+        const valorFixo = fixos.length > 0 ? valorAtual : 0;
+
+        const sugestao =
+            fixos.length === 0 && manutencoes.length === 1 && valorAtual > 0
+                ? String(valorAtual).replace(".", ",")
+                : "";
+
+        const linhas = [];
+        let desconto = 0;
+
+        if (valorFixo > 0) {
+            linhas.push(`${fixos.join(", ")}: ${formatarReal(valorFixo)}`);
+        }
+
+        // Desconto só com 2 ou mais serviços de valor fixo
+        if (fixos.length >= 2 && valorFixo > 0) {
+            desconto = perguntarDesconto(fixos, valorFixo);
+
+            if (desconto > 0) {
+                linhas.push(`Desconto: - ${formatarReal(desconto)}`);
+            }
+        }
+
+        let totalManutencoes = 0;
+
+        for (const nome of manutencoes) {
+
+            const valor = perguntarValor(
+                `Informe o valor de "${nome}" para ${reserva.nome} (R$):`,
+                sugestao
+            );
+
+            // Cancelou: não conclui nada
+            if (valor === null) return;
+
+            totalManutencoes += valor;
+            linhas.push(`${nome}: ${formatarReal(valor)}`);
+        }
+
+        const total = arredondar(valorFixo - desconto + totalManutencoes);
+
+        linhas.push(`Total: ${formatarReal(total)}`);
+
+        // Confirmação para evitar erro de digitação
+        const confirmarValor = confirm(
+            `Concluir o atendimento de ${reserva.nome}?\n\n${linhas.join("\n")}`
+        );
+
+        if (!confirmarValor) return;
+
+        atualizacao.valor_servico = total;
+
+    } else if (valorAtual <= 0) {
+
+        /* ==============================
+           SEM MANUTENÇÃO E SEM VALOR
+        ============================== */
+
+        const valor = perguntarValor(
+            `Informe o valor do atendimento de ${reserva.nome} (R$):`
+        );
+
+        if (valor === null) return;
+
+        const confirmarValor = confirm(
+            `Concluir o atendimento de ${reserva.nome} com o valor de ${formatarReal(valor)}?`
+        );
+
+        if (!confirmarValor) return;
+
+        atualizacao.valor_servico = valor;
+
+    } else if (fixos.length >= 2) {
+
+        /* ==============================
+           2 OU MAIS SERVIÇOS FIXOS
+           (pergunta se haverá desconto)
+        ============================== */
+
+        const desconto = perguntarDesconto(fixos, valorAtual);
+
+        if (desconto > 0) {
+
+            const total = arredondar(valorAtual - desconto);
+
+            const confirmarValor = confirm(
+                `Concluir o atendimento de ${reserva.nome}?\n\n` +
+                `Serviços: ${formatarReal(valorAtual)}\n` +
+                `Desconto: - ${formatarReal(desconto)}\n` +
+                `Total: ${formatarReal(total)}`
+            );
+
+            if (!confirmarValor) return;
+
+            atualizacao.valor_servico = total;
+
+        } else {
+
+            const confirmar = confirm(
+                "Deseja marcar este atendimento como concluído?"
+            );
+
+            if (!confirmar) return;
+        }
+
+    } else {
+
+        /* ==============================
+           UM SERVIÇO COM VALOR FIXO
+        ============================== */
+
+        const confirmar = confirm(
+            "Deseja marcar este atendimento como concluído?"
+        );
+
+        if (!confirmar) return;
+    }
+
     const { data, error } = await supabaseClient
         .from("reservas")
-        .update({
-            status: "concluido",
-            concluida_em: new Date().toISOString()
-        })
+        .update(atualizacao)
         .eq("id", id)
         .eq("cliente_id", cliente.id)
         .eq("status", "reservado")
@@ -505,8 +764,6 @@ async function concluirReserva(id) {
 
     alert("Atendimento concluído com sucesso!");
 }
-
-
 
 async function cancelarReserva(id) {
 
@@ -1713,3 +1970,4 @@ botoesFinanceiros.forEach((idTela) => {
     }
 
 })();
+
